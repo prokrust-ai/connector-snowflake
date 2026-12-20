@@ -141,6 +141,7 @@ impl Api {
             let request = match req {
                 Request::Submit(id, body) => {
                     let retry = if attempt == 0 { "" } else { "&retry=true" };
+                    // json() sets Content-Type. Snowflake rejects duplicate values.
                     self.client
                         .post(format!("{endpoint}?async=true&requestId={id}{retry}"))
                         .json(body)
@@ -150,17 +151,22 @@ impl Api {
                         return Err(changed());
                     }
                     let url = format!("{endpoint}/{handle}");
-                    if index == 0 {
-                        self.client.get(url)
+                    let url = if index == 0 {
+                        url
                     } else {
-                        self.client.get(format!("{url}?partition={index}"))
-                    }
+                        format!("{url}?partition={index}")
+                    };
+                    self.client
+                        .get(url)
+                        .header(header::CONTENT_TYPE, "application/json")
                 }
                 Request::Cancel(handle) => {
                     if !valid_handle(handle) {
                         return Err(changed());
                     }
-                    self.client.post(format!("{endpoint}/{handle}/cancel"))
+                    self.client
+                        .post(format!("{endpoint}/{handle}/cancel"))
+                        .header(header::CONTENT_TYPE, "application/json")
                 }
             };
             let (value, kind) = authorization(&self.config, &self.root).await?;
@@ -169,7 +175,6 @@ impl Api {
                 .header(header::AUTHORIZATION, value)
                 .header("X-Snowflake-Authorization-Token-Type", kind)
                 .header(header::ACCEPT, "application/json")
-                .header(header::CONTENT_TYPE, "application/json")
                 .send()
                 .await;
             let mut wait = Duration::ZERO;

@@ -415,8 +415,15 @@ async fn tls_async_retries_renew_credentials_and_replay_exact_statement_on_secon
                     break;
                 }
                 let (name, value) = line.split_once(':').unwrap();
+                if name.eq_ignore_ascii_case("content-type") {
+                    assert!(
+                        !headers.contains_key("content-type"),
+                        "duplicate SQL API Content-Type"
+                    );
+                }
                 headers.insert(name.to_ascii_lowercase(), value.trim().to_owned());
             }
+            assert_eq!(headers["content-type"], "application/json");
             assert_eq!(headers["host"], HOST);
             assert_eq!(
                 headers["authorization"],
