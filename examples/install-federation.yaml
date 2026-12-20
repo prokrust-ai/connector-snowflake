@@ -1,0 +1,16 @@
+# Overlay on your installation's signed chart values and egress policy.
+workspaceRbacBindings: [analytics]
+runtimeServiceAccountName: prokrust-connector-runtime-snowflake
+runtimeSourceTokenAudience: https://example-retail.snowflakecomputing.com
+runtimeTokenAudiences: [https://example-retail.snowflakecomputing.com]
+providerConfig:
+  bindings:
+    - workspace: analytics
+      spec:
+        accountHost: example-retail.snowflakecomputing.com
+        database: DEMO
+        warehouse: READ_WH
+        role: RETAIL_READER
+        expectedUser: PROKRUST_READER
+        schemas: [RETAIL]
+        authMode: federation

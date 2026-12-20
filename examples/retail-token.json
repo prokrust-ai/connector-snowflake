@@ -1,0 +1,22 @@
+{
+  "apiVersion": "sources.prokrust.ai/v1beta1",
+  "kind": "SnowflakeConnection",
+  "metadata": {
+    "namespace": "analytics",
+    "name": "retail-token"
+  },
+  "spec": {
+    "accountHost": "example-retail.snowflakecomputing.com",
+    "warehouse": "READ_WH",
+    "role": "RETAIL_READER",
+    "database": "DEMO",
+    "schemas": [
+      "RETAIL"
+    ],
+    "expectedUser": "PROKRUST_READER",
+    "authMode": "token",
+    "credentialsSecretRef": {
+      "name": "snowflake-read"
+    }
+  }
+}
